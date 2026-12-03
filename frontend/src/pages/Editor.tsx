@@ -74,6 +74,49 @@ const ExcalidrawEditor: React.FC = () => {
     }, 800);
     return () => window.clearInterval(timer);
   }, [isOutlineOpen]);
+  useEffect(() => {
+    const onElementsAppended = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          drawingId?: string;
+          elements?: any[];
+          version?: number;
+        }>
+      ).detail;
+      if (!detail || detail.drawingId !== id || !Array.isArray(detail.elements)) {
+        return;
+      }
+      const sceneApi = excalidrawAPI.current;
+      if (!sceneApi?.getSceneElements || !sceneApi?.updateScene) return;
+      const current = sceneApi.getSceneElements();
+      const existingIds = new Set(current.map((el: any) => el.id));
+      const appended = detail.elements.filter(
+        (el: any) => el && !existingIds.has(el.id),
+      );
+      if (appended.length === 0) return;
+      if (typeof detail.version === "number") {
+        currentDrawingVersionRef.current = detail.version;
+      }
+      sceneApi.updateScene({
+        elements: [...current, ...appended],
+      });
+      sceneApi.scrollToContent?.(appended, {
+        fitToViewport: false,
+        animate: true,
+      });
+      if (isOutlineOpen) setOutlineRevision((n) => n + 1);
+    };
+    window.addEventListener(
+      "excalidash:drawing-elements-appended",
+      onElementsAppended,
+    );
+    return () => {
+      window.removeEventListener(
+        "excalidash:drawing-elements-appended",
+        onElementsAppended,
+      );
+    };
+  }, [id, isOutlineOpen]);
   const [langCode, setLangCode] = usePreference(
     "language",
     getInitialLangCode(),

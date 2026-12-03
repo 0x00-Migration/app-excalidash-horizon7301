@@ -16,6 +16,7 @@ import { Loader2 } from "lucide-react";
 import { LocaleProvider } from "./context/LocaleProvider";
 import { preloadEditor, resetEditorModule } from "./editorRoute";
 import { CommandPalette } from "./components/CommandPalette";
+import { AcdeActionsBridge } from "./actions/registerAcdeActions";
 
 const Dashboard = lazy(() =>
   import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })),
@@ -207,6 +208,7 @@ function App() {
                   </Routes>
                 </Suspense>
                 <CommandPalette />
+                <AcdeActionsBridge />
               </UploadProvider>
             </ThemeProvider>
           </LocaleProvider>

@@ -126,14 +126,25 @@ const DashboardView: React.FC = () => {
         void refreshData();
       }
     };
+    const onWorkspaceChanged = () => {
+      void refreshData();
+    };
     window.addEventListener(
       "excalidash:collections-changed",
       onCollectionsChanged,
+    );
+    window.addEventListener(
+      "excalidash:workspace-changed",
+      onWorkspaceChanged,
     );
     return () => {
       window.removeEventListener(
         "excalidash:collections-changed",
         onCollectionsChanged,
+      );
+      window.removeEventListener(
+        "excalidash:workspace-changed",
+        onWorkspaceChanged,
       );
     };
   }, [refreshData, setCollections]);

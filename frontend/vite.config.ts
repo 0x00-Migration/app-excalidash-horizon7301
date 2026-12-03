@@ -39,6 +39,9 @@ export default defineConfig(({ command }) => {
     },
     build: {
       chunkSizeWarningLimit: 2000,
+      rollupOptions: {
+        external: [/^acde:/],
+      },
     },
     server: {
       proxy: {

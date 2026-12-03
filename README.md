@@ -117,6 +117,23 @@ acdev dev
   - 为登录/注册（含密码显隐按钮）、侧边栏新建文件夹（`New Collection`）、白板卡片 1-click 重命名按钮（`Rename <名称>`）、文件夹归属选择器（`Move <名称> to folder`）、工作区备份/恢复弹窗、白板顶栏重命名/返回/大纲/历史/分享/导出/快捷生图/命令面板按钮及所有弹窗补齐清晰的 `aria-label`、`role`（`dialog`、`complementary`、`tablist`、`tab`、`listbox`、`option`、`list`）；
   - 结合 **`Quick Insert`** 的纯表单插入图形能力，总管 AI 仅依靠语义树（`acdev inspect` / `acdev act`）不按像素坐标即可完整走通「登录 → 建文件夹/新建重命名并移入白板 → 画图自动保存重开还在 → 双窗口协同绘制」全部 4 条核心功能清单（已通过 `acdev dev --headless` + `acdev inspect` / `acdev act` 实测验证）。
 
+### 总管能调用（`acde:actions` 结构化工具接入）
+- **改造内容**：
+  - 在 [acde.config.jsonc](acde.config.jsonc) 中声明了 5 个结构化 `actions`，并在前端通过 [workspaceActions.ts](frontend/src/actions/workspaceActions.ts)（纯业务层）与 [registerAcdeActions.tsx](frontend/src/actions/registerAcdeActions.tsx)（`acde:actions` 轻量桥接层，在 `vite.config.ts` 中将 `/^acde:/` 设为 `external`）完成注册，覆盖全部核心白板与文件夹操作：
+    1. `list_workspace`（只读）：列出全部文件夹与白板（支持按关键词或文件夹过滤）；
+    2. `create_collection`：新建文件夹（支持 `reuseIfExists` 避免重名重复创建）；
+    3. `create_drawing`：新建白板（支持直接指定标题、目标文件夹 ID/名称，以及 `openInEditor` 自动打开）；
+    4. `organize_drawing`：重命名已有白板并移动到目标文件夹（或传 `collectionId: null` 移回未整理）；
+    5. `insert_diagram`：往指定白板插入图形/文字节点或离线将 Mermaid 语法转换为 Excalidraw 矢量图，自动持久化到 SQLite 并实时同步当前已打开的画布。
+- **验证方法**（`acdev 1.2.3`，应用登录状态下）：
+  ```bash
+  acdev action excalidash list_workspace '{}'
+  acdev action excalidash create_collection '{"name":"AI Demo Folder","reuseIfExists":true}'
+  acdev action excalidash create_drawing '{"name":"AI Architecture","collectionName":"AI Demo Folder","openInEditor":true}'
+  acdev action excalidash organize_drawing '{"drawingId":"<上一步返回的id>","name":"AI Architecture v2"}'
+  acdev action excalidash insert_diagram '{"drawingId":"<id>","mode":"mermaid","mermaid":"flowchart LR\n  A[Agent] --> B[ExcaliDash]"}'
+  ```
+
 ---
 
 ## 6. 与原项目的差异及已知问题（如实说明）

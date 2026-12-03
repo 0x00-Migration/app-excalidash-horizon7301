@@ -15,6 +15,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Loader2 } from "lucide-react";
 import { LocaleProvider } from "./context/LocaleProvider";
 import { preloadEditor, resetEditorModule } from "./editorRoute";
+import { CommandPalette } from "./components/CommandPalette";
 
 const Dashboard = lazy(() =>
   import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })),
@@ -205,6 +206,7 @@ function App() {
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </Suspense>
+                <CommandPalette />
               </UploadProvider>
             </ThemeProvider>
           </LocaleProvider>

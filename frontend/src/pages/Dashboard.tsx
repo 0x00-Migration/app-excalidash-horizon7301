@@ -25,7 +25,7 @@ import { useDashboardSort } from "./dashboard/useDashboardSort";
 import { displayFontFamily } from "../utils/displayFont";
 import { preloadEditor } from "../editorRoute";
 import { prefetchDrawing } from "../utils/drawingPrefetch";
-import type { DrawingSummary } from "../types";
+import type { Collection, DrawingSummary } from "../types";
 const PAGE_SIZE = 24;
 export const Dashboard: React.FC = () => {
   const { sessionGeneration } = useAuth();
@@ -111,6 +111,30 @@ const DashboardView: React.FC = () => {
     setSelectedIds(new Set());
     setShowBulkMoveMenu(false);
   }
+  useEffect(() => {
+    const onCollectionsChanged = (event: Event) => {
+      const created = (event as CustomEvent<Collection>).detail;
+      if (created?.id) {
+        setCollections((prev) =>
+          prev.some((col) => col.id === created.id)
+            ? prev
+            : [...prev, created],
+        );
+      } else {
+        void refreshData();
+      }
+    };
+    window.addEventListener(
+      "excalidash:collections-changed",
+      onCollectionsChanged,
+    );
+    return () => {
+      window.removeEventListener(
+        "excalidash:collections-changed",
+        onCollectionsChanged,
+      );
+    };
+  }, [refreshData, setCollections]);
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {

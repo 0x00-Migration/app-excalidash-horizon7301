@@ -17,6 +17,7 @@ import clsx from "clsx";
 import type { DrawingSortField, SortDirection } from "../../api";
 import type { Collection } from "../../types";
 import { PlayfulSelect } from "../../components/PlayfulSelect";
+import { openCommandPalette } from "../../components/CommandPalette";
 import { NewDrawingControl } from "./NewDrawingControl";
 
 type SortOption = {
@@ -117,9 +118,15 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
               <X size={15} strokeWidth={2.5} />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 font-sans text-[10px] font-semibold text-slate-400 sm:inline-flex dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-500">
-              <span className="text-[11px]">⌘</span>K
-            </kbd>
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label="Open Command Palette"
+              title="Open Command Palette (Ctrl+K)"
+              className="absolute right-2.5 top-1/2 hidden h-6 -translate-y-1/2 items-center gap-0.5 rounded-md border border-slate-200 bg-slate-50 px-1.5 font-sans text-[10px] font-semibold text-slate-500 hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 sm:inline-flex dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:border-indigo-500 dark:hover:text-indigo-300 transition-colors"
+            >
+              Ctrl+K
+            </button>
           )}
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">

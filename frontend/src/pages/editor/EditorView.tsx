@@ -7,11 +7,15 @@ import {
   ChevronDown,
   ChevronUp,
   CloudOff,
+  Command,
   Download,
   History,
   Loader2,
+  Pencil,
   Share2,
+  Sparkles,
 } from "lucide-react";
+import { openCommandPalette } from "../../components/CommandPalette";
 import clsx from "clsx";
 import { Toaster } from "sonner";
 import { LanguageSelector } from "../../components/LanguageSelector";
@@ -71,6 +75,8 @@ type EditorViewProps = {
   onShareOpen: () => void;
   isShareOpen: boolean;
   onCloseShare: () => void;
+  isQuickInsertOpen: boolean;
+  onQuickInsertOpen: () => void;
   onHistoryOpen: () => void;
   onToggleAutoHide: () => void;
   onToggleTheme: () => void;
@@ -172,6 +178,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onShareOpen,
   isShareOpen,
   onCloseShare,
+  isQuickInsertOpen,
+  onQuickInsertOpen,
   onHistoryOpen,
   onToggleAutoHide,
   onToggleTheme,
@@ -183,13 +191,26 @@ export const EditorView: React.FC<EditorViewProps> = ({
         event.preventDefault();
         event.stopPropagation();
         onToggleTheme();
+      } else if (
+        canEdit &&
+        id &&
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.code === "KeyI"
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        onQuickInsertOpen();
       }
     }}
   >
     <header
       className={clsx(
         "h-16 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800 flex items-center px-4 justify-between z-10 fixed top-0 left-0 right-0 transition-all duration-300",
-        isHeaderVisible || isShareOpen ? "translate-y-0" : "-translate-y-full",
+        isHeaderVisible || isShareOpen || isQuickInsertOpen
+          ? "translate-y-0"
+          : "-translate-y-full",
       )}
     >
       <div className="flex items-center gap-4">
@@ -198,6 +219,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onPointerEnter={onBackIntent}
           onFocus={onBackIntent}
           disabled={isSavingOnLeave}
+          aria-label="Back to dashboard"
           className={`flex items-center gap-2 p-2 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded-full text-gray-600 dark:text-gray-300 disabled:opacity-50 disabled:cursor-wait transition-all duration-200 ${isSavingOnLeave ? "pr-4" : ""}`}
         >
           {isSavingOnLeave ? (
@@ -220,12 +242,25 @@ export const EditorView: React.FC<EditorViewProps> = ({
             style={{ width: `${Math.max(200, newName.length * 9 + 20)}px` }}
           />
         ) : (
-          <h1
-            className="font-medium text-gray-900 dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded cursor-text"
-            onDoubleClick={onRenameStart}
-          >
-            {drawingName}
-          </h1>
+          <div className="flex items-center gap-1">
+            <h1
+              className="font-medium text-gray-900 dark:text-white px-2 py-1 hover:bg-gray-100 dark:hover:bg-neutral-800 rounded cursor-text"
+              onDoubleClick={onRenameStart}
+            >
+              {drawingName}
+            </h1>
+            {canEdit ? (
+              <button
+                type="button"
+                onClick={onRenameStart}
+                aria-label="Rename drawing"
+                title="Rename drawing"
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 transition-colors"
+              >
+                <Pencil size={14} />
+              </button>
+            ) : null}
+          </div>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -244,12 +279,35 @@ export const EditorView: React.FC<EditorViewProps> = ({
             Read-only
           </span>
         ) : null}
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-gray-50 px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 transition-colors"
+          title="Open Command Palette (Ctrl+K)"
+          aria-label="Open Command Palette"
+        >
+          <Command size={14} />
+          <span className="hidden sm:inline">Ctrl+K</span>
+        </button>
+        {canEdit && id ? (
+          <button
+            type="button"
+            onClick={onQuickInsertOpen}
+            className="flex items-center gap-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-200 dark:hover:bg-indigo-900/60 transition-colors"
+            title="Quick Insert shape or Mermaid diagram (Alt+I)"
+            aria-label="Quick Insert shape or diagram"
+          >
+            <Sparkles size={15} />
+            <span>Quick Insert</span>
+          </button>
+        ) : null}
         {canEdit && id ? (
           <button
             ref={historyButtonRef}
             onClick={onHistoryOpen}
             className="ui-toolbar-button"
             title="Version History"
+            aria-label="Version history"
           >
             <History size={20} />
           </button>
@@ -261,6 +319,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               onClick={onShareOpen}
               className="ui-toolbar-button"
               title="Share"
+              aria-label="Share drawing"
             >
               <Share2 size={20} />
             </button>
@@ -270,6 +329,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onClick={onToggleAutoHide}
           className="ui-toolbar-button"
           title={autoHideEnabled ? "Disable auto-hide" : "Enable auto-hide"}
+          aria-label={autoHideEnabled ? "Disable header auto-hide" : "Enable header auto-hide"}
         >
           {autoHideEnabled ? (
             <ChevronUp size={20} />
@@ -282,6 +342,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
           onClick={onExportClick}
           className="ui-toolbar-button"
           title="Export drawing"
+          aria-label="Export drawing"
         >
           <Download size={20} />
         </button>

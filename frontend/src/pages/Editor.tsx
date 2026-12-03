@@ -63,6 +63,7 @@ const ExcalidrawEditor: React.FC = () => {
     editorAutoHide,
   );
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isQuickInsertOpen, setIsQuickInsertOpen] = useState(false);
   const [langCode, setLangCode] = usePreference(
     "language",
     getInitialLangCode(),
@@ -416,15 +417,20 @@ const ExcalidrawEditor: React.FC = () => {
         onShareOpen={() => setIsShareOpen(true)}
         isShareOpen={isShareOpen}
         onCloseShare={() => setIsShareOpen(false)}
+        isQuickInsertOpen={isQuickInsertOpen}
+        onQuickInsertOpen={() => setIsQuickInsertOpen(true)}
         onHistoryOpen={() => setIsHistoryOpen(true)}
         onToggleAutoHide={handleToggleAutoHide}
         onToggleTheme={toggleTheme}
       />
       <EditorDialogs
         drawingId={id}
+        canEdit={canEdit}
+        excalidrawAPI={excalidrawAPI}
         historyButtonRef={historyButtonRef}
         getCurrentVersion={() => currentDrawingVersionRef.current}
         isHistoryOpen={isHistoryOpen}
+        isQuickInsertOpen={isQuickInsertOpen}
         onPreviewHistory={setHistoryPreview}
         onRestoreSnapshot={(snapshotId) =>
           runHistoryRestore(
@@ -434,6 +440,7 @@ const ExcalidrawEditor: React.FC = () => {
           )
         }
         onCloseHistory={() => setIsHistoryOpen(false)}
+        onCloseQuickInsert={() => setIsQuickInsertOpen(false)}
       />
     </>
   );

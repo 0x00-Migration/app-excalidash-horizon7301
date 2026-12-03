@@ -1,14 +1,24 @@
 {
-  "name": "my-app",
+  "name": "excalidash",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
     "dev": "acdev dev",
-    "build": "acdev build",
-    "check": "acdev check"
+    "check": "acdev check",
+    "build": "bun run scripts/build-app.ts",
+    "package": "acdev build",
+    "postinstall": "bun run scripts/prisma-generate.ts"
   },
   "devDependencies": {
     "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
   },
-  "packageManager": "bun@1.4.5"
+  "patchedDependencies": {
+    "css-tree@3.2.1": "patches/css-tree@3.2.1.patch",
+    "jsdom@29.1.1": "patches/jsdom@29.1.1.patch"
+  }
 }

@@ -1,2 +1,15 @@
 node_modules/
 .acde/
+/dist/
+backend/dist/
+frontend/dist/
+backend/uploads/
+/uploads/
+/secrets.json
+/.secrets-*.tmp
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+backend/src/generated/
+frontend/public/fonts/

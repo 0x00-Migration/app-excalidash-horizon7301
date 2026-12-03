@@ -98,10 +98,24 @@ acdev dev
   2. 输入关键词检索已有白板或文件夹并按回车直接跳转；
   3. 选择 **`New Folder (Collection)`** 输入名称直接新建文件夹，或选择 **`New Drawing`** / **`Switch to Dark Mode`** 验证快捷执行。
 
+### 新功能 #3：白板内容大纲与节点搜索定位面板（`Canvas Outline`）
+- **用途**：在大型流程图、架构图或头脑风暴白板中快速检索与定位内容。点击编辑器顶栏 **`Outline`** 按钮（或按 `Alt+O`）展开右侧抽屉，实时统计画布的节点总数、图形数、文本标签数和连线数；自动将绑定在图形内的文本与容器合并为结构化目录，支持按关键词实时搜索与按类型筛选（`All` / `Labeled` / `Shapes` / `Text` / `Lines`），点击任意目录条目即可让画布平滑滚动居中并高亮选中该元素，同时支持一键 `Fit all` 适配全局视图。
+- **验证方法**：
+  1. 打开包含若干图形或 Mermaid 流程图的白板，点击顶部 **`Outline`** 按钮（或按 **`Alt+O`**）；
+  2. 查看顶部统计卡片与目录列表，输入关键词搜索节点文字或切换筛选标签；
+  3. 点击目录中任意节点，确认画布自动平滑滚动定位并高亮选中对应图形；点击面板右上角适配图标确认缩放至全图可见。
+
+### 新功能 #4：本地工作区一键全量备份与恢复（`Workspace Backup & Restore`）
+- **用途**：针对 Dopame OS 单机桌面场景解决「整库备份防丢与跨设备迁移」痛点（原项目仅支持单张导出 `.excalidraw`）。点击首页工具栏 **`Backup`** 按钮，一键将当前账号下全部文件夹、白板画布数据与内嵌图片（自动内联还原为离线可用数据）打包导出为 `.excalidash-backup.json` 快照文件；导入恢复时自动解析预览快照内容，支持「复用同名文件夹」与「跳过同名白板」策略，一键批量重建文件夹并把所有白板完整恢复回原文件夹。
+- **验证方法**：
+  1. 在首页点击工具栏 **`Backup`** 按钮，切换到 **Export Snapshot**，点击 **`Export Workspace Backup`**，确认导出下载 `.excalidash-backup.json` 并提示导出的文件夹与白板数量（也可点击 **`Copy Backup JSON`** 复制内容）；
+  2. 切换到 **Restore Snapshot**，点击 **`Choose Backup File`** 选择刚导出的备份文件（或点 **`Or paste backup JSON`** 粘贴快照内容加载），核对预览统计后点击 **`Restore Workspace`**；
+  3. 恢复完成后回到首页，确认文件夹与白板及画布内容全部完整恢复。
+
 ### 总管能操作（全链路语义化与无坐标操作支持）
 - **改造内容**：
-  - 为登录/注册（含密码显隐按钮）、侧边栏新建文件夹（`New Collection`）、白板卡片 1-click 重命名按钮（`Rename <名称>`）、文件夹归属选择器（`Move <名称> to folder`）、白板顶栏重命名/返回/历史/分享/导出/快捷生图/命令面板按钮及所有弹窗补齐清晰的 `aria-label`、`role`（`dialog`、`tablist`、`tab`、`listbox`、`option`）；
-  - 结合 **`Quick Insert`** 的纯表单插入图形能力，总管 AI 仅依靠语义树（`acdev inspect` / `acdev act`）不按像素坐标即可完整走通「登录 → 建文件夹/新建重命名并移入白板 → 画图自动保存重开还在 → 双窗口协同绘制」全部 4 条核心功能清单。
+  - 为登录/注册（含密码显隐按钮）、侧边栏新建文件夹（`New Collection`）、白板卡片 1-click 重命名按钮（`Rename <名称>`）、文件夹归属选择器（`Move <名称> to folder`）、工作区备份/恢复弹窗、白板顶栏重命名/返回/大纲/历史/分享/导出/快捷生图/命令面板按钮及所有弹窗补齐清晰的 `aria-label`、`role`（`dialog`、`complementary`、`tablist`、`tab`、`listbox`、`option`、`list`）；
+  - 结合 **`Quick Insert`** 的纯表单插入图形能力，总管 AI 仅依靠语义树（`acdev inspect` / `acdev act`）不按像素坐标即可完整走通「登录 → 建文件夹/新建重命名并移入白板 → 画图自动保存重开还在 → 双窗口协同绘制」全部 4 条核心功能清单（已通过 `acdev dev --headless` + `acdev inspect` / `acdev act` 实测验证）。
 
 ---
 
@@ -111,8 +125,8 @@ acdev dev
   - 移除 Docker Compose / Nginx 部署配置、营销文档站（`docs/`）与端到端测试套（`e2e/`）；
   - 默认以本地 SQLite + 本地数据库图片存储 + 自动持久化本地密钥运行（不再需要手工配置 `.env`）；外部 S3、OIDC SSO 与 SMTP 邮件服务未预置凭据（若需使用仍可在配置中自行接入）。
 - **已知问题与版本兼容说明**：
-  - 当前已在 **`acdev 0.1.3`**（`check --platform linux` / `build`）与 **`acdev 1.2.3`**（`check` / `build` / `dev`）验证通过，运行时零控制台错误、零失败请求；
-  - 对于刚发布的原生重写版 **`acdev 2.0.7`**（当前移除了 `acdev dev`，且后端运行时改为内置 WebWorker 沙箱不再启动 Bun/Node 进程，导致 Prisma + Socket.IO 后端加载报 `node:module: only modules in the backend assets may be loaded`，同时 Windows 下 `acdev build --web-root` 触发路径分隔符 `os error 123`），已按赛方指引反馈给主办方工程师并将持续跟进官方兼容更新。
+  - 已按赛方公告统一以 **`acdev 1.2.3`** 稳定版为基准验证通过（`check --platform linux` / `build` / `dev` / `inspect` / `act` 全通，且同时通过 GitHub Actions `0.1.3` Linux CI），运行时零控制台错误、零失败请求；
+  - 处于 beta 阶段的 `acdev 2.0.x` 暂未作为评测基准，后续将随官方迁移通知跟进适配。
 
 ---
 

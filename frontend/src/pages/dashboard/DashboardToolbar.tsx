@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Archive,
   ArrowDown,
   ArrowUp,
   CheckSquare,
@@ -53,6 +54,7 @@ type DashboardToolbarProps = {
   onShowBulkMoveMenuChange: (value: boolean) => void;
   onBulkMove: (collectionId: string | null) => void;
   onImportDrawings: (files: FileList | null) => void;
+  onOpenBackup: () => void;
   onCreateDrawing: () => void;
   onViewerActionError: (message: string) => void;
 };
@@ -81,6 +83,7 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
   onShowBulkMoveMenuChange,
   onBulkMove,
   onImportDrawings,
+  onOpenBackup,
   onCreateDrawing,
   onViewerActionError,
 }) => {
@@ -291,6 +294,21 @@ export const DashboardToolbar: React.FC<DashboardToolbarProps> = ({
             <Upload size={17} strokeWidth={2.5} />
             <span className="sm:hidden">Import</span>
             <span className="hidden sm:inline">Import drawings</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenBackup}
+            disabled={isTrashView || isSharedView}
+            aria-label="Workspace backup and restore"
+            title="Backup or restore all local folders and drawings"
+            className={clsx(
+              "ui-button-secondary h-[42px] whitespace-nowrap px-3.5",
+              !(isTrashView || isSharedView) &&
+                "text-emerald-700 dark:text-emerald-300",
+            )}
+          >
+            <Archive size={17} strokeWidth={2.25} />
+            <span className="hidden md:inline">Backup</span>
           </button>
           <NewDrawingControl
             disabled={isTrashView || isSharedView}

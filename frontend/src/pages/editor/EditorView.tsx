@@ -10,6 +10,7 @@ import {
   Command,
   Download,
   History,
+  Layers,
   Loader2,
   Pencil,
   Share2,
@@ -77,6 +78,8 @@ type EditorViewProps = {
   onCloseShare: () => void;
   isQuickInsertOpen: boolean;
   onQuickInsertOpen: () => void;
+  isOutlineOpen: boolean;
+  onToggleOutline: () => void;
   onHistoryOpen: () => void;
   onToggleAutoHide: () => void;
   onToggleTheme: () => void;
@@ -180,6 +183,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
   onCloseShare,
   isQuickInsertOpen,
   onQuickInsertOpen,
+  isOutlineOpen,
+  onToggleOutline,
   onHistoryOpen,
   onToggleAutoHide,
   onToggleTheme,
@@ -202,13 +207,23 @@ export const EditorView: React.FC<EditorViewProps> = ({
         event.preventDefault();
         event.stopPropagation();
         onQuickInsertOpen();
+      } else if (
+        id &&
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.code === "KeyO"
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        onToggleOutline();
       }
     }}
   >
     <header
       className={clsx(
         "h-16 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800 flex items-center px-4 justify-between z-10 fixed top-0 left-0 right-0 transition-all duration-300",
-        isHeaderVisible || isShareOpen || isQuickInsertOpen
+        isHeaderVisible || isShareOpen || isQuickInsertOpen || isOutlineOpen
           ? "translate-y-0"
           : "-translate-y-full",
       )}
@@ -299,6 +314,24 @@ export const EditorView: React.FC<EditorViewProps> = ({
           >
             <Sparkles size={15} />
             <span>Quick Insert</span>
+          </button>
+        ) : null}
+        {id ? (
+          <button
+            type="button"
+            onClick={onToggleOutline}
+            aria-expanded={isOutlineOpen}
+            aria-label="Toggle canvas outline"
+            title="Canvas Outline & Node Search (Alt+O)"
+            className={clsx(
+              "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors",
+              isOutlineOpen
+                ? "border-indigo-600 bg-indigo-600 text-white dark:border-indigo-400 dark:bg-indigo-500"
+                : "border-gray-300 bg-gray-50 text-gray-700 hover:bg-gray-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700",
+            )}
+          >
+            <Layers size={15} />
+            <span className="hidden md:inline">Outline</span>
           </button>
         ) : null}
         {canEdit && id ? (

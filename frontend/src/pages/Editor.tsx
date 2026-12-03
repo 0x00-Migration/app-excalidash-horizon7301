@@ -64,6 +64,16 @@ const ExcalidrawEditor: React.FC = () => {
   );
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isQuickInsertOpen, setIsQuickInsertOpen] = useState(false);
+  const [isOutlineOpen, setIsOutlineOpen] = useState(false);
+  const [outlineRevision, setOutlineRevision] = useState(0);
+  useEffect(() => {
+    if (!isOutlineOpen) return;
+    setOutlineRevision((n) => n + 1);
+    const timer = window.setInterval(() => {
+      setOutlineRevision((n) => n + 1);
+    }, 800);
+    return () => window.clearInterval(timer);
+  }, [isOutlineOpen]);
   const [langCode, setLangCode] = usePreference(
     "language",
     getInitialLangCode(),
@@ -419,6 +429,8 @@ const ExcalidrawEditor: React.FC = () => {
         onCloseShare={() => setIsShareOpen(false)}
         isQuickInsertOpen={isQuickInsertOpen}
         onQuickInsertOpen={() => setIsQuickInsertOpen(true)}
+        isOutlineOpen={isOutlineOpen}
+        onToggleOutline={() => setIsOutlineOpen((prev) => !prev)}
         onHistoryOpen={() => setIsHistoryOpen(true)}
         onToggleAutoHide={handleToggleAutoHide}
         onToggleTheme={toggleTheme}
@@ -431,6 +443,8 @@ const ExcalidrawEditor: React.FC = () => {
         getCurrentVersion={() => currentDrawingVersionRef.current}
         isHistoryOpen={isHistoryOpen}
         isQuickInsertOpen={isQuickInsertOpen}
+        isOutlineOpen={isOutlineOpen}
+        outlineRevision={outlineRevision}
         onPreviewHistory={setHistoryPreview}
         onRestoreSnapshot={(snapshotId) =>
           runHistoryRestore(
@@ -440,7 +454,11 @@ const ExcalidrawEditor: React.FC = () => {
           )
         }
         onCloseHistory={() => setIsHistoryOpen(false)}
-        onCloseQuickInsert={() => setIsQuickInsertOpen(false)}
+        onCloseQuickInsert={() => {
+          setIsQuickInsertOpen(false);
+          if (isOutlineOpen) setOutlineRevision((n) => n + 1);
+        }}
+        onCloseOutline={() => setIsOutlineOpen(false)}
       />
     </>
   );

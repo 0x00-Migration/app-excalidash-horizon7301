@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useDebounce } from "../hooks/useDebounce";
 import { ConfirmModal } from "../components/ConfirmModal";
+import { WorkspaceBackupModal } from "../components/WorkspaceBackupModal";
 import { useUploadFiles } from "../context/UploadContext";
 import { useAuth } from "../context/AuthContext";
 import { DragOverlayPortal } from "./dashboard/shared";
@@ -59,6 +60,7 @@ const DashboardView: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showBulkMoveMenu, setShowBulkMoveMenu] = useState(false);
   const [showSortMenu, setShowSortMenu] = useState(false);
+  const [isBackupOpen, setIsBackupOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -304,6 +306,7 @@ const DashboardView: React.FC = () => {
         onShowBulkMoveMenuChange={setShowBulkMoveMenu}
         onBulkMove={actions.handleBulkMove}
         onImportDrawings={actions.handleImportDrawings}
+        onOpenBackup={() => setIsBackupOpen(true)}
         onCreateDrawing={actions.handleCreateDrawing}
         onViewerActionError={actions.handleViewerActionError}
       />{" "}
@@ -404,6 +407,13 @@ const DashboardView: React.FC = () => {
           actions.setShowImportError({ isOpen: false, message: "" })
         }
       />{" "}
+      <WorkspaceBackupModal
+        isOpen={isBackupOpen}
+        onClose={() => setIsBackupOpen(false)}
+        onRestored={() => {
+          void refreshData();
+        }}
+      />
     </Layout>
   );
 };

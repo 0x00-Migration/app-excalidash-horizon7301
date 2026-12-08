@@ -15,7 +15,7 @@
     "postinstall": "bun run scripts/prisma-generate.ts"
   },
   "devDependencies": {
-    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
+    "@acde/api": "file:./.acde-sdk"
   },
   "patchedDependencies": {
     "css-tree@3.2.1": "patches/css-tree@3.2.1.patch",
